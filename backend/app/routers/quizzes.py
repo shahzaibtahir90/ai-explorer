@@ -3,10 +3,31 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user
-from ..models import Attempt, Quiz, User
-from ..schemas import AttemptOut, QuestionOut, QuestionResult, QuizOut, SubmitIn
+from sqlalchemy import select
+
+from ..models import Attempt, Lesson, Quiz, User
+from ..schemas import AttemptOut, QuestionOut, QuestionResult, QuizListItem, QuizOut, SubmitIn
 
 router = APIRouter(prefix="/api/quizzes", tags=["quizzes"])
+
+
+@router.get("", response_model=list[QuizListItem])
+def list_quizzes(db: Session = Depends(get_db), user: User = Depends(current_user)):
+    best: dict[int, int] = {}
+    for a in db.scalars(select(Attempt).where(Attempt.user_id == user.id, Attempt.total > 0)).all():
+        pct = round(100 * a.score / a.total)
+        best[a.quiz_id] = max(best.get(a.quiz_id, 0), pct)
+    quizzes = db.scalars(select(Quiz).order_by(Quiz.id)).all()
+    return [
+        QuizListItem(
+            id=q.id,
+            title=q.title,
+            lesson_id=q.lesson_id,
+            lesson_title=db.get(Lesson, q.lesson_id).title,
+            best_percent=best.get(q.id),
+        )
+        for q in quizzes
+    ]
 
 
 @router.get("/{quiz_id}", response_model=QuizOut)

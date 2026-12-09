@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import CORS_ORIGINS
 from .db import Base, engine
-from .routers import auth, dashboard, lessons, quizzes
+from .routers import activities, auth, careers, dashboard, lessons, quizzes
 
 
 @asynccontextmanager
@@ -22,6 +22,8 @@ app.include_router(auth.router)
 app.include_router(lessons.router)
 app.include_router(quizzes.router)
 app.include_router(dashboard.router)
+app.include_router(activities.router)
+app.include_router(careers.router)
 
 
 @app.get("/api/health")

@@ -1,0 +1,28 @@
+{
+  "name": "ai-explorer-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.8",
+    "@types/node": "20.19.0",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "postcss": "^8.5.34",
+    "tailwindcss": "4.1.8",
+    "typescript": "5.8.3"
+  },
+  "overrides": {
+    "postcss": "$postcss",
+    "tar": "8.1.4"
+  }
+}

@@ -78,3 +78,48 @@ def test_dashboard_figures():
     assert d["lessons_completed"] == 1
     assert d["average_quiz_score"] == 50  # attempts: 0% and 100%
     assert d["next_lesson_id"] is None
+
+
+def test_quiz_list_has_best_score():
+    h = auth_header()
+    quizzes = client.get("/api/quizzes", headers=h).json()
+    assert quizzes[0]["id"] == 1
+    assert quizzes[0]["best_percent"] == 100
+
+
+def test_activity_check_and_completion():
+    h = auth_header()
+    activities = client.get("/api/activities", headers=h).json()
+    aid = activities[0]["id"]
+    detail = client.get(f"/api/activities/{aid}", headers=h).json()
+    assert "correct_group" not in str(detail)
+    items = {i["text"]: i["id"] for i in detail["items"]}
+
+    wrong = client.post(f"/api/activities/{aid}/check", headers=h, json={"placements": [
+        {"item_id": items["Calculator"], "group": "Uses AI"}]}).json()
+    assert wrong["all_correct"] is False
+    assert any(r["item_id"] == items["Calculator"] and not r["correct"] and r["reason"] for r in wrong["results"])
+
+    right = client.post(f"/api/activities/{aid}/check", headers=h, json={"placements": [
+        {"item_id": items["Voice assistant"], "group": "Uses AI"},
+        {"item_id": items["Face unlock"], "group": "Uses AI"},
+        {"item_id": items["Video recommendations"], "group": "Uses AI"},
+        {"item_id": items["Calculator"], "group": "Does not use AI"}]}).json()
+    assert right["all_correct"] is True
+    assert client.get(f"/api/activities/{aid}", headers=h).json()["completed"] is True
+
+
+def test_careers_list():
+    h = auth_header()
+    careers = client.get("/api/careers", headers=h).json()
+    assert [c["name"] for c in careers][0] == "ML Engineer"
+    assert careers[0]["skills"] == ["maths", "coding", "patience"]
+
+
+def test_dashboard_new_fields():
+    h = auth_header()
+    d = client.get("/api/dashboard", headers=h).json()
+    assert d["activities_completed"] == 1
+    assert d["activities_total"] == 1
+    assert d["topic_progress"][0]["topic"] == "Basics"
+    assert len(d["recent_attempts"]) >= 1

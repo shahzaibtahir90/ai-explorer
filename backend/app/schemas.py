@@ -44,6 +44,7 @@ class CardOut(BaseModel):
 class LessonDetailOut(BaseModel):
     lesson: LessonOut
     cards: list[CardOut]
+    quiz_id: int | None = None
 
 
 class QuestionOut(BaseModel):
@@ -57,6 +58,14 @@ class QuizOut(BaseModel):
     title: str
     lesson_id: int
     questions: list[QuestionOut]
+
+
+class QuizListItem(BaseModel):
+    id: int
+    title: str
+    lesson_id: int
+    lesson_title: str
+    best_percent: int | None
 
 
 class AnswerIn(BaseModel):
@@ -83,9 +92,77 @@ class AttemptOut(BaseModel):
     results: list[QuestionResult]
 
 
+class TopicProgress(BaseModel):
+    topic: str
+    completed: int
+    total: int
+
+
+class RecentAttempt(BaseModel):
+    id: int
+    quiz_title: str
+    percent: int
+    created_at: str
+
+
 class DashboardOut(BaseModel):
     full_name: str
     lessons_completed: int
     lessons_total: int
     average_quiz_score: int | None
+    activities_completed: int
+    activities_total: int
     next_lesson_id: int | None
+    topic_progress: list[TopicProgress]
+    recent_attempts: list[RecentAttempt]
+
+
+class ActivityListItem(BaseModel):
+    id: int
+    title: str
+    instruction: str
+    item_count: int
+    completed: bool
+
+
+class ActivityItemOut(BaseModel):
+    id: int
+    text: str
+
+
+class ActivityDetailOut(BaseModel):
+    id: int
+    title: str
+    instruction: str
+    groups: list[str]
+    items: list[ActivityItemOut]
+    completed: bool
+
+
+class PlacementIn(BaseModel):
+    item_id: int
+    group: str
+
+
+class ActivityCheckIn(BaseModel):
+    placements: list[PlacementIn]
+
+
+class ItemResult(BaseModel):
+    item_id: int
+    correct: bool
+    correct_group: str
+    reason: str
+
+
+class ActivityCheckOut(BaseModel):
+    results: list[ItemResult]
+    all_correct: bool
+
+
+class CareerOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    description: str
+    skills: list[str]

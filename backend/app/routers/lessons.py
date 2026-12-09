@@ -33,6 +33,7 @@ def get_lesson(lesson_id: int, db: Session = Depends(get_db), user: User = Depen
     return LessonDetailOut(
         lesson=_to_out(lesson, done),
         cards=[CardOut.model_validate(c) for c in lesson.cards],
+        quiz_id=lesson.quizzes[0].id if lesson.quizzes else None,
     )
 
 
